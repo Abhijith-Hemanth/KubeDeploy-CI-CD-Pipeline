@@ -93,7 +93,6 @@ pipeline {
 
 
 
-
         stage('Deploy to Kubernetes') {
 
             steps {
@@ -102,14 +101,12 @@ pipeline {
 
                 echo "Deploying Application to Kubernetes..."
 
-
                 kubectl apply -f deployment.yml
 
                 kubectl apply -f service.yml
 
 
                 echo "Waiting for Deployment Rollout..."
-
 
                 kubectl rollout status deployment/kubedeploy-deployment
 
@@ -118,7 +115,6 @@ pipeline {
             }
 
         }
-
 
 
 
@@ -152,6 +148,7 @@ pipeline {
 
 
 
+
         stage('Start Port Forward') {
 
             steps {
@@ -161,7 +158,7 @@ pipeline {
                 echo "Starting Kubernetes Port Forward..."
 
 
-                # Stop old port forwarding process if running
+                # Stop previous port-forward if running
 
                 pkill -f "kubectl port-forward" || true
 
@@ -171,7 +168,7 @@ pipeline {
                 service/kubedeploy-service \
                 30080:80 \
                 --address=0.0.0.0 \
-                > port-forward.log 2>&1 &
+                > /tmp/port-forward.log 2>&1 </dev/null &
 
 
 
@@ -179,11 +176,15 @@ pipeline {
 
 
 
-                echo "Port Forward Started Successfully"
+                echo "Checking Port Forward Status..."
 
-                echo "Access Application Using:"
+                cat /tmp/port-forward.log
+
+
+
+                echo "Application URL:"
+
                 echo "http://EC2_PUBLIC_IP:30080"
-
 
                 '''
 
@@ -206,6 +207,8 @@ pipeline {
             echo "Docker Image Built and Pushed"
 
             echo "Application Deployed on Kubernetes"
+
+            echo "Kubernetes Port Forward Started"
 
         }
 
