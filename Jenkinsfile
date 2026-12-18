@@ -166,6 +166,37 @@ pipeline {
         }
 
 
+        stage('Start Port Forward') {
+
+    steps {
+
+        sh '''
+
+        echo "Starting Kubernetes Port Forward..."
+
+        # Stop previous port-forward if running
+        pkill -f "kubectl port-forward" || true
+
+
+        nohup kubectl port-forward \
+        service/kubedeploy-service \
+        30080:80 \
+        --address=0.0.0.0 \
+        > port-forward.log 2>&1 &
+
+
+        sleep 10
+
+
+        echo "Application accessible at:"
+        echo "http://EC2_PUBLIC_IP:30080"
+
+        '''
+
+    }
+}
+
+
     }
 
 }
