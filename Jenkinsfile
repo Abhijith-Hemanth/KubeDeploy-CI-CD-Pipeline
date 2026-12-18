@@ -102,9 +102,9 @@ pipeline {
 
                 echo "Deploying Application to Kubernetes..."
 
-                kubectl apply -f deployment.yaml
+                kubectl apply -f deployment.yml
 
-                kubectl apply -f service.yaml
+                kubectl apply -f service.yml
 
 
                 echo "Waiting for Deployment..."
