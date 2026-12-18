@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: kubedeploy-deployment
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: kubedeploy
+
+  template:
+
+    metadata:
+      labels:
+        app: kubedeploy
+
+    spec:
+
+      containers:
+
+      - name: nginx-container
+
+        image: abhijithhemanth/kubedeploy-cicd:latest
+
+        ports:
+        - containerPort: 80
