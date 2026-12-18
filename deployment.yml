@@ -26,4 +26,5 @@ spec:
         image: abhijithhemanth/kubedeploy-cicd:latest
 
         ports:
+
         - containerPort: 80
