@@ -2,6 +2,7 @@ pipeline {
 
     agent any
 
+
     environment {
 
         IMAGE_NAME = "abhijithhemanth/kubedeploy-cicd"
@@ -56,7 +57,6 @@ pipeline {
                     )
                 ]) {
 
-
                     sh '''
 
                     echo "Logging into Docker Hub..."
@@ -102,12 +102,14 @@ pipeline {
 
                 echo "Deploying Application to Kubernetes..."
 
+
                 kubectl apply -f deployment.yml
 
                 kubectl apply -f service.yml
 
 
-                echo "Waiting for Deployment..."
+                echo "Waiting for Deployment Rollout..."
+
 
                 kubectl rollout status deployment/kubedeploy-deployment
 
@@ -116,6 +118,7 @@ pipeline {
             }
 
         }
+
 
 
 
@@ -136,6 +139,52 @@ pipeline {
                 kubectl get svc
 
 
+                echo "Checking All Resources..."
+
+                kubectl get all
+
+                '''
+
+            }
+
+        }
+
+
+
+
+        stage('Start Port Forward') {
+
+            steps {
+
+                sh '''
+
+                echo "Starting Kubernetes Port Forward..."
+
+
+                # Stop old port forwarding process if running
+
+                pkill -f "kubectl port-forward" || true
+
+
+
+                nohup kubectl port-forward \
+                service/kubedeploy-service \
+                30080:80 \
+                --address=0.0.0.0 \
+                > port-forward.log 2>&1 &
+
+
+
+                sleep 10
+
+
+
+                echo "Port Forward Started Successfully"
+
+                echo "Access Application Using:"
+                echo "http://EC2_PUBLIC_IP:30080"
+
+
                 '''
 
             }
@@ -154,47 +203,19 @@ pipeline {
 
             echo "✅ CI/CD Pipeline Completed Successfully"
 
-            echo "Application deployed on Kubernetes"
+            echo "Docker Image Built and Pushed"
+
+            echo "Application Deployed on Kubernetes"
 
         }
+
 
 
         failure {
 
-            echo "❌ Pipeline Failed"
+            echo "❌ CI/CD Pipeline Failed"
 
         }
-
-
-        stage('Start Port Forward') {
-
-    steps {
-
-        sh '''
-
-        echo "Starting Kubernetes Port Forward..."
-
-        # Stop previous port-forward if running
-        pkill -f "kubectl port-forward" || true
-
-
-        nohup kubectl port-forward \
-        service/kubedeploy-service \
-        30080:80 \
-        --address=0.0.0.0 \
-        > port-forward.log 2>&1 &
-
-
-        sleep 10
-
-
-        echo "Application accessible at:"
-        echo "http://EC2_PUBLIC_IP:30080"
-
-        '''
-
-    }
-}
 
 
     }
