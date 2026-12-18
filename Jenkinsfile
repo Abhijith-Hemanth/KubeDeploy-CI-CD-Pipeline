@@ -3,7 +3,7 @@ pipeline {
     agent any
 
     environment {
-        IMAGE_NAME = "your-dockerhub-username/kubedeploy-cicd"
+        IMAGE_NAME = "abhijithhemanth/kubedeploy-cicd"
         IMAGE_TAG = "latest"
     }
 
@@ -12,7 +12,7 @@ pipeline {
         stage('Checkout Code') {
             steps {
                 git branch: 'main',
-                    url: 'https://github.com/your-username/KubeDeploy-CICD.git'
+                    url: 'https://github.com/Abhijith-Hemanth/KubeDeploy-CI-CD-Pipeline.git'
             }
         }
 
